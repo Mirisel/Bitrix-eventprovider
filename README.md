@@ -140,6 +140,29 @@ tail -f /home/bitrix/www/local/logs/rtk33_eventprovider.log
   * * * * * sudo -u bitrix php /home/bitrix/www/bitrix/modules/main/tools/cron.php >/dev/null 2>&1
   ```
 
+## Режим CLI-воркера (надёжный ретрай без веб-биконов)
+
+В Box-версии агенты по умолчанию исполняются на веб-хитах. При обрыве запроса
+PHP-FPM агент может залипнуть в `RUNNING=Y` и перестать разбирать очередь. Если
+это критично, переведите разбор `rtk33_evqueue` на отдельный CLI-воркер — это
+не трогает общие настройки портала (`check_agents` и т.п.).
+
+1. Установите опцию `USE_CRON=Y` — тогда установщик не регистрирует агент на хитах:
+   ```bash
+   php -r '$_SERVER["DOCUMENT_ROOT"]="/home/bitrix/www"; require $_SERVER["DOCUMENT_ROOT"]."/bitrix/modules/main/include/prolog_before.php"; \Bitrix\Main\Config\Option::set("rtk33.eventprovider","USE_CRON","Y");'
+   ```
+2. Удалите существующий агент (если уже был установлен):
+   ```sql
+   DELETE FROM b_agent WHERE MODULE_ID='rtk33.eventprovider';
+   ```
+3. Раз в минуту гоняйте `cli/retry.php` по cron с `flock` от пользователя `bitrix`
+   (файл `/etc/cron.d/rtk33_eventprovider`):
+   ```
+   * * * * * bitrix /usr/bin/flock -n /tmp/rtk33_evqueue.lock /usr/bin/php -f /home/bitrix/www/local/modules/rtk33.eventprovider/cli/retry.php >/dev/null 2>&1
+   ```
+
+Проверка вручную: `sudo -u bitrix php -f /home/bitrix/www/local/modules/rtk33.eventprovider/cli/retry.php`.
+
 ## Известные грабли (проверено на Bitrix 26.1100.0 / PHP 8.5)
 
 - **`Loader::addAutoLoadDir()` отсутствует** в этой версии — используется

@@ -79,6 +79,12 @@ class rtk33_eventprovider extends CModule
 
     public function InstallAgents(): bool
     {
+        // В режиме CLI-воркера (опция USE_CRON=Y) очередь обслуживает cron
+        // (cli/retry.php). Агент на хитах не регистрируем: иначе двойной разбор
+        // очереди и залипание RUNNING=Y при обрыве PHP-FPM.
+        if (\Bitrix\Main\Config\Option::get(self::MODULE_ID, 'USE_CRON', 'N') === 'Y') {
+            return true;
+        }
         CAgent::AddAgent(
             self::AGENT_NAME,
             self::MODULE_ID,
