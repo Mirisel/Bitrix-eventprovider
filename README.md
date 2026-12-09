@@ -42,16 +42,18 @@ REST-событий (`Bitrix\Rest\Event\Sender`). События на явно �
 local/modules/rtk33.eventprovider/  ->  /home/bitrix/www/local/modules/rtk33.eventprovider/
 ```
 
-Каталоги `local/` и `local/modules/` часто защищены флагом `chattr +i` — снимите его
-временно и верните после копирования. Файлы должны принадлежать пользователю `bitrix`.
+Если каталоги `local/` защищены флагом `chattr +i` (настраивается администратором
+коробки), снимите его на время копирования и верните после. Файлы должны принадлежать
+пользователю `bitrix`.
 
 ```bash
-chattr -R -i /home/bitrix/www/local
+# если local/ под chattr +i — раскомментируйте
+# chattr -R -i /home/bitrix/www/local
 cp -a local/modules/rtk33.eventprovider /home/bitrix/www/local/modules/
 mkdir -p /home/bitrix/www/local/logs
 chown -R bitrix:bitrix /home/bitrix/www/local/modules/rtk33.eventprovider /home/bitrix/www/local/logs
 chmod -R u+rwX,go+rX /home/bitrix/www/local/modules/rtk33.eventprovider
-chattr -R +i /home/bitrix/www/local
+# chattr -R +i /home/bitrix/www/local
 ```
 
 ### 2. Установка модуля
@@ -135,7 +137,6 @@ tail -f /home/bitrix/www/local/logs/rtk33_eventprovider.log
 
 ## Известные грабли (проверено на Bitrix 26.1100.0 / PHP 8.5)
 
-- **`chattr +i`** на `local/` — без снятия копирование молча падает или пишет не туда.
 - **`Loader::addAutoLoadDir()` отсутствует** в этой версии — используется
   `Loader::registerAutoLoadClasses()` (уже в `include.php`).
 - **`Entity::getFields()` обязан быть `public`** — иначе ORM падает при создании таблицы.
