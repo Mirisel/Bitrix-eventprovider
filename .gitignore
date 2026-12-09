@@ -1,0 +1,14 @@
+# Логи и кэш модуля
+local/logs/
+*.log
+
+# ОС / редакторы
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+
+# Зависимости (если появится composer)
+vendor/
+composer.lock

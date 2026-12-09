@@ -1,0 +1,3 @@
+<?php
+$this->MODULE_VERSION = '1.0.0';
+$this->MODULE_VERSION_DATE = '2026-12-03 12:00:00';
